@@ -31,5 +31,22 @@ target 'RevolutionHistoricRoutes' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # Work around Xcode 26.4 + fmt 11.0.2 consteval build failures.
+    installer.pods_project.targets.each do |target|
+      next unless target.name == 'fmt'
+
+      target.build_configurations.each do |config|
+        config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
+      end
+    end
+
+    fmt_base_header = File.join(installer.sandbox.root, 'fmt', 'include', 'fmt', 'base.h')
+    if File.exist?(fmt_base_header)
+      File.chmod(File.stat(fmt_base_header).mode | 0o200, fmt_base_header) unless File.writable?(fmt_base_header)
+      contents = File.read(fmt_base_header)
+      updated_contents = contents.gsub(/^#(\s*)define FMT_USE_CONSTEVAL 1$/, '#\1define FMT_USE_CONSTEVAL 0')
+      File.write(fmt_base_header, updated_contents) if updated_contents != contents
+    end
   end
 end
