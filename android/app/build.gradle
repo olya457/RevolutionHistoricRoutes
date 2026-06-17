@@ -77,9 +77,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.revolution.historic.routes"
+    namespace "com.revolutionthroughhistory"
     defaultConfig {
-        applicationId "com.revolution.historic.routes"
+        applicationId "com.revolutionthroughhistory"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

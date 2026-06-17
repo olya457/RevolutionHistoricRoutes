@@ -1,4 +1,4 @@
-package com.revolution.historic.routes
+package com.revolutionthroughhistory
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

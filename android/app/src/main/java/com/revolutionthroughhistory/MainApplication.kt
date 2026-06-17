@@ -1,4 +1,4 @@
-package com.revolution.historic.routes
+package com.revolutionthroughhistory
 
 import android.app.Application
 import com.facebook.react.PackageList
