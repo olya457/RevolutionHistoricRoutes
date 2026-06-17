@@ -40,7 +40,7 @@ type MapRef = {
 type NativeMapComponents = {
   MapView: React.ComponentType<any>;
   Marker: React.ComponentType<any>;
-  UrlTile?: React.ComponentType<any>;
+  ProviderGoogle?: string;
 };
 
 const tileSize = 256;
@@ -55,25 +55,6 @@ const fallbackTileWidth =
   (fallbackTileBounds.maxX - fallbackTileBounds.minX + 1) * tileSize;
 const fallbackTileHeight =
   (fallbackTileBounds.maxY - fallbackTileBounds.minY + 1) * tileSize;
-const fallbackTiles = Array.from(
-  {
-    length:
-      (fallbackTileBounds.maxX - fallbackTileBounds.minX + 1) *
-      (fallbackTileBounds.maxY - fallbackTileBounds.minY + 1),
-  },
-  (_, index) => {
-    const columnCount = fallbackTileBounds.maxX - fallbackTileBounds.minX + 1;
-    const x = fallbackTileBounds.minX + (index % columnCount);
-    const y = fallbackTileBounds.minY + Math.floor(index / columnCount);
-
-    return {
-      x,
-      y,
-      uri: `https://tile.openstreetmap.org/${fallbackZoom}/${x}/${y}.png`,
-    };
-  },
-);
-
 const initialRegion: Region = {
   latitude: 50.6,
   longitude: 16.4,
@@ -114,7 +95,7 @@ function getNativeMaps() {
     cachedNativeMaps = {
       MapView: maps.default,
       Marker: maps.Marker,
-      UrlTile: hasViewConfig('AIRMapUrlTile') ? maps.UrlTile : undefined,
+      ProviderGoogle: maps.PROVIDER_GOOGLE,
     };
   } catch {
     cachedNativeMaps = null;
@@ -302,20 +283,18 @@ export function MapScreen({
             style={styles.map}
             initialRegion={initialRegion}
             loadingEnabled
-            mapType={NativeMaps.UrlTile ? 'none' : 'standard'}
+            loadingBackgroundColor={colors.panel}
+            loadingIndicatorColor={colors.borderActive}
+            mapType="standard"
+            provider={
+              Platform.OS === 'android' ? NativeMaps.ProviderGoogle : undefined
+            }
             showsCompass={false}
             showsUserLocation={false}
             toolbarEnabled={false}
             onRegionChangeComplete={(region: Region) =>
               setCurrentRegion(region)
             }>
-            {NativeMaps.UrlTile ? (
-              <NativeMaps.UrlTile
-                maximumZ={19}
-                tileSize={256}
-                urlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-              />
-            ) : null}
             {locations.map(location => (
               <NativeMaps.Marker
                 key={location.id}
@@ -327,40 +306,10 @@ export function MapScreen({
           </NativeMaps.MapView>
         ) : (
           <View style={styles.staticMap}>
-            {tileFrame ? (
-              <View
-                style={[
-                  styles.tileLayer,
-                  {
-                    left: tileFrame.left,
-                    top: tileFrame.top,
-                    width: tileFrame.width,
-                    height: tileFrame.height,
-                  },
-                ]}>
-                {fallbackTiles.map(tile => (
-                  <Image
-                    key={`${tile.x}-${tile.y}`}
-                    source={{uri: tile.uri}}
-                    style={[
-                      styles.tile,
-                      {
-                        left:
-                          (tile.x - fallbackTileBounds.minX) *
-                          tileSize *
-                          tileFrame.scale,
-                        top:
-                          (tile.y - fallbackTileBounds.minY) *
-                          tileSize *
-                          tileFrame.scale,
-                        width: tileSize * tileFrame.scale,
-                        height: tileSize * tileFrame.scale,
-                      },
-                    ]}
-                  />
-                ))}
-              </View>
-            ) : null}
+            <View style={styles.staticLandMass} />
+            <View style={styles.staticLandMassAlt} />
+            <View style={styles.staticRoute} />
+            <View style={styles.staticRouteAlt} />
             {tileFrame
               ? locations.map(location => (
                   <Pressable
@@ -475,14 +424,48 @@ const styles = StyleSheet.create({
   },
   staticMap: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#cfe3eb',
+    backgroundColor: '#121b40',
     overflow: 'hidden',
   },
-  tileLayer: {
+  staticLandMass: {
     position: 'absolute',
+    left: '-16%',
+    top: '13%',
+    width: '76%',
+    height: '54%',
+    borderRadius: 160,
+    backgroundColor: '#273f5d',
+    transform: [{rotate: '-16deg'}],
   },
-  tile: {
+  staticLandMassAlt: {
     position: 'absolute',
+    right: '-20%',
+    bottom: '9%',
+    width: '72%',
+    height: '48%',
+    borderRadius: 150,
+    backgroundColor: '#1f3654',
+    transform: [{rotate: '21deg'}],
+  },
+  staticRoute: {
+    position: 'absolute',
+    left: '13%',
+    top: '29%',
+    width: '78%',
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: 'rgba(143, 108, 255, 0.42)',
+    transform: [{rotate: '17deg'}],
+  },
+  staticRouteAlt: {
+    position: 'absolute',
+    left: '5%',
+    bottom: '31%',
+    width: '86%',
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: 'rgba(55, 194, 106, 0.28)',
+    transform: [{rotate: '-24deg'}],
   },
   headerOverlay: {
     position: 'absolute',
